@@ -6,6 +6,9 @@
 <title>Varun Kumar C S</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://platform.twitter.com">
+<link rel="preconnect" href="https://syndication.twitter.com" crossorigin>
+<link rel="preconnect" href="https://pbs.twimg.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
@@ -450,6 +453,31 @@ header p {
 .event-embed blockquote.twitter-tweet p { margin: 0 0 12px; }
 .event-embed iframe { max-width: 100% !important; }
 
+/* Give X a measurable container while the Events panel is closed.
+   The content stays hidden, out of the layout and inaccessible to clicks. */
+@supports selector(details::details-content) {
+  #events-hosted-by-me:not([open])::details-content {
+    content-visibility: visible;
+    height: 0;
+    overflow: clip;
+  }
+  #events-hosted-by-me:not([open]) > .section-content {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: min(620px, calc(100vw - 2 * clamp(24px, 5vw, 64px)));
+    visibility: hidden;
+    pointer-events: none;
+  }
+  @media (min-width: 980px) {
+    #events-hosted-by-me:not([open]) > .section-content {
+      width: min(720px, calc(100vw - 2 * var(--page-gutter) - var(--index-width) - var(--column-gap) - 18px));
+      padding: 14px 0 64px;
+    }
+  }
+}
+
 </style>
 </head>
 <body>
@@ -841,6 +869,8 @@ header p {
     if (!events) return;
     var requested = false;
     function renderPosts() {
+      // Avoid reprocessing embeds that have already been rendered.
+      if (!events.querySelector('blockquote.twitter-tweet')) return;
       if (window.twttr && window.twttr.widgets) {
         window.twttr.widgets.load(events);
       } else if (window.twttr && window.twttr.ready) {
@@ -848,7 +878,6 @@ header p {
       }
     }
     function loadPosts() {
-      if (!events.open) return;
       if (window.twttr && window.twttr.widgets) { renderPosts(); return; }
       if (requested) return;
       requested = true;
@@ -859,8 +888,11 @@ header p {
       script.onerror = function () { requested = false; script.remove(); };
       document.head.appendChild(script);
     }
-    events.addEventListener('toggle', loadPosts);
+    // Pre-render all three posts while the visitor reads the rest of the site.
     loadPosts();
+    events.addEventListener('toggle', function () {
+      if (events.open) loadPosts();
+    });
   })();
 </script>
 </body>
