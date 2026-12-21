@@ -28,8 +28,9 @@ a:hover { color: #1c1a17; }
 .page {
   min-height: 100vh;
   display: flex;
-  justify-content: center;
-  padding: 0 24px;
+  justify-content: flex-start;
+  padding: 0 clamp(24px, 5vw, 64px);
+  text-align: left;
 }
 main {
   width: 100%;
@@ -153,8 +154,9 @@ header p {
 }
 .experience-item {
   display: flex;
-  align-items: baseline;
-  gap: 22px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 .experience-info {
   flex: 1;
@@ -341,6 +343,113 @@ header p {
 @media (max-width: 500px) {
   .experience-item { flex-direction: column; gap: 4px; }
 }
+
+/* Expandable sections */
+.section-list {
+  border-top: 1px solid #d9d2c4;
+}
+.section-panel {
+  border-bottom: 1px solid #d9d2c4;
+  scroll-margin-top: 32px;
+}
+.section-panel > summary,
+.section-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 54px;
+  padding: 16px 2px;
+  list-style: none;
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #57534a;
+}
+.section-link { border-bottom: 1px solid #d9d2c4; text-decoration: none; }
+.section-panel > summary::-webkit-details-marker { display: none; }
+.section-panel > summary::after {
+  content: '';
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  margin-right: 4px;
+  transition: transform 0.15s ease;
+}
+.section-panel[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.section-link:hover,
+.section-panel > summary:hover,
+.section-panel[open] > summary { color: #1c1a17; }
+.section-panel > summary:focus-visible,
+.section-link:focus-visible {
+  outline: 2px solid #3d5a80;
+  outline-offset: -2px;
+  border-radius: 3px;
+}
+.section-content { padding: 3px 2px 24px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .section-panel > summary::after { transition: none; }
+}
+
+
+/* The inline summary already acts as the heading on narrow screens. */
+.panel-heading { display: none; }
+
+/* On wide screens, keep the section index on the left and open its content on the right. */
+@media (min-width: 980px) {
+  .page {
+    --page-gutter: clamp(24px, 5vw, 64px);
+    --index-width: clamp(300px, 30vw, 420px);
+    --column-gap: clamp(40px, 5vw, 76px);
+  }
+  main { max-width: var(--index-width); }
+  .section-list { position: relative; }
+  .panel-heading {
+    display: block;
+    margin: 0;
+    color: #111;
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .section-panel[open] > summary { font-weight: 600; color: #1c1a17; }
+  .section-panel[open] > .section-content {
+    position: absolute;
+    top: 0;
+    left: calc(100% + var(--column-gap));
+    width: min(720px, calc(100vw - 2 * var(--page-gutter) - var(--index-width) - var(--column-gap) - 18px));
+    padding: 14px 0 64px;
+    overflow-wrap: anywhere;
+  }
+  .section-panel:not([open]) > .section-content { display: none; }
+  .section-panel[open] > summary::after { transform: translateX(-2px) rotate(-45deg); }
+}
+
+
+/* Embedded event posts retain their source text and links if X is unavailable. */
+.event-embed { max-width: 550px; width: 100%; }
+.event-embed blockquote.twitter-tweet {
+  border: 1px solid #d9d2c4;
+  border-radius: 4px;
+  padding: 16px;
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #57534a;
+}
+.event-embed blockquote.twitter-tweet p { margin: 0 0 12px; }
+.event-embed iframe { max-width: 100% !important; }
+
 </style>
 </head>
 <body>
@@ -355,42 +464,69 @@ header p {
 <a href="https://www.linkedin.com/in/csvarun26396/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
 <a href="https://github.com/Varunk26" target="_blank" rel="noopener noreferrer">GitHub</a>
 </div>
-<nav class="nav">
-<a href="/CV/">CV</a>
-<a href="#writings">Writings</a>
-<a href="#experience">Experience</a>
-<a href="#education">Education</a>
-<a href="#books">Books</a>
-<a href="#contact">Contact</a>
-</nav>
 <h1>Varun Kumar C&nbsp;S</h1>
-<p>Exploring what a platform looks like at the intersection of mass media, journalism, prediction markets and crypto networks.</p>
 </header>
 
-<section class="about">
-<h2 class="label">About</h2>
-<p>I've worked in startups since 2015(18 yrs). I'm a techno-optimist drawn to frontier technologies, and my work has spanned digital payments, automation, blockchain/crypto networks, zero-knowledge technology, decentralized exchanges, and trading infrastructure.</p>
-<p>My current obsession is prediction markets.</p>
-</section>
+<div class="section-list">
+<details class="section-panel" id="about">
+<summary>The Beginning</summary>
+<div class="section-content about">
+<h2 class="panel-heading">The Beginning</h2>
+<p>My fascination with technology began with my first job</p>
+<p>Still in my first year of college, I took up an internship at Momoe, one of India's first digital payments startups, in the pre-UPI era.</p>
+<p>Demonetisation brought India's cash economy to a near standstill, leaving millions unable to access their own money through the traditional banking system.</p>
+<p>Amidst this disruption, I witnessed firsthand how digital payments kept commerce moving.</p>
+<p>Ever since, I've been an ardent student of technology.</p>
+<p>My curiosity and career have led me to explore technology in its many forms —</p>
+<p>Digital payments, automation, Blockchain &amp; Crypto, zero-knowledge proofs, privacy-preserving technologies, decentralised finance, exchange &amp; trading infrastructure, compute markets, and AI agents.</p>
+</div>
+</details>
 
-<section class="about">
-<h2 class="label">Currently Building Agami</h2>
-<p>We're building <a href="https://agamilabs.xyz" target="_blank" rel="noopener noreferrer">agamilabs.xyz</a> — a Bloomberg for the future and a news platform powered by prediction markets.</p>
-<p>Our goal is to bring the price system to news reporting, making it less biased, more informed, more accountable, and continuously updated.</p>
-</section>
+<details class="section-panel" id="currently-building-agami">
+<summary>Failed at building Agami</summary>
+<div class="section-content about">
+<h2 class="panel-heading">Failed at building Agami</h2>
+<p>Explored what a platform looks like at the intersection of mass media, journalism and prediction markets.</p>
+<p>Tried building <a href="https://agamilabs.xyz/" target="_blank" rel="noopener noreferrer">agamilabs.xyz</a> — a Bloomberg for the future and a news platform powered by prediction markets.</p>
+<p>Our goal was to bring the price system to news reporting, making it less biased, more informed, more accountable, and continuously updated.</p>
+<p><strong>Proud</strong></p>
+<p>Proud to take the leap. The idea had merit, it was original.</p>
+<p>Failed before I even started, couldn't find the right co-founder and couldn't execute across all verticals of the startup. Still tried, applied to accelerators, networked with investors and tried raising a strategic round.</p>
+</div>
+</details>
 
-<section class="about">
-<h2 class="label">Passion for Crypto</h2>
-<p>What struck me most is that Ethereum &amp; Bitcoin aren't just financial networks. They're self-governing systems — networks that organize resources, coordinate strangers, and evolve their own rules without central control. The idea that you can align stakeholders and users by design, rather than by institution, is the most interesting organizational primitive I've encountered. Most people see prices. I see a new way of organizing human effort, still in its earliest chapters.</p>
-</section>
+<details class="section-panel" id="passion-for-crypto">
+<summary>Passion for Crypto</summary>
+<div class="section-content about">
+<h2 class="panel-heading">Passion for Crypto</h2>
+<p>What struck me most is that Ethereum &amp; Bitcoin aren't just financial networks.</p>
+<p>They're self-governing systems — networks that organize resources, coordinate strangers, and evolve their own rules without central control.</p>
+<p>The idea that you can align stakeholders and users by design, rather than by institution, is the most interesting organizational primitive I've encountered.</p>
+<p>Most people see prices.</p>
+<p>I see a new way of organizing human effort, still in its earliest chapters.</p>
+</div>
+</details>
 
-<section class="about">
-<h2 class="label">Skill</h2>
-<p>I've built my career in business development for Frontier Technology — the craft of taking something new and getting the world to adopt it. Frontier technology doesn't spread on its own merits; someone has to understand it deeply, find the people it serves, and close the gap between the two. That's the work I do.</p>
-</section>
+<details class="section-panel" id="skill">
+<summary>Skill</summary>
+<div class="section-content about">
+<h2 class="panel-heading">Skill</h2>
+<p>Sales. Customer Acquisition. Revenue</p>
+<p>I know how to get into the rooms that matter, secure meetings with the right teams, and open conversations with key decision-makers.</p>
+<p>I take ownership of revenue. I've been the highest-performing sales rep on every team I've worked in.</p>
+<p>My competitive edge comes from an obsession with the market.</p>
+<p>I study it rigorously, day in and day out, to understand where it's heading.</p>
+<p>This allows me to anticipate opportunities and initiate conversations well before the competition does.</p>
+<p>Where I excel most is the customer experience.</p>
+<p>I invest in building relationships, understanding my customers' businesses at an intricate level, helping them identify what they truly need, and going to extraordinary lengths to demonstrate value.</p>
+<p>That's how I've consistently won highly competitive deals and excelled in my sales career.</p>
+</div>
+</details>
 
-<section class="writings" id="writings">
-<h2 class="label label-gap6">Writings</h2>
+<details class="section-panel" id="writings">
+<summary>Writings</summary>
+<div class="section-content writings">
+<h2 class="panel-heading">Writings</h2>
 <div class="writings-list">
 <a href="https://x.com/csvarun26396/status/2091867605699346507" target="_blank" rel="noopener noreferrer">Prediction Markets - Pricing the Future</a>
 <a href="https://csvarun.substack.com/p/everything-ive-learnt-from-doing" target="_blank" rel="noopener noreferrer">Notes from a career in BD</a>
@@ -400,10 +536,13 @@ header p {
 <a href="https://paragraph.com/@cryptokumar/a-self-curated-curriculum-to-learn-blockchain" target="_blank" rel="noopener noreferrer">A self-curated curriculum to learn blockchain</a>
 <a href="https://csvarun.substack.com/p/i-went-to-clean-a-mountain" target="_blank" rel="noopener noreferrer">I Went to Clean a Mountain</a>
 </div>
-</section>
+</div>
+</details>
 
-<section class="experience" id="experience">
-<h2 class="label">Experience</h2>
+<details class="section-panel" id="experience">
+<summary>Experience</summary>
+<div class="section-content experience">
+<h2 class="panel-heading">Experience</h2>
 <div class="experience-list">
 <div class="experience-item">
 <div class="experience-info">
@@ -415,17 +554,11 @@ header p {
 </div>
 <div class="experience-item">
 <div class="experience-info">
-<div class="experience-title">Business Development @ Gelato Network</div>
-<div class="experience-desc">Generated over $2.5 million in revenue selling Web3 infra and brought on 30+ customers, including GMX, Avantis, Ostium, Reya and Berachain.</div>
+<div class="experience-title">Senior Business Development @ Gelato Cloud (DeFi &amp; Enterprise Blockchain Infrastructure)</div>
+<div class="experience-desc">Generated $5M+ in ARR through low to mid-six-figure deals, contributing to a company-wide revenue base of $12M.</div>
+<div class="experience-desc">Signed 30+ customers, including Monad, Plasma, GMX, Avantis, Reya, Kraken, Infinex and Vana.</div>
 </div>
-<div class="experience-date">Feb '24 — Feb '26</div>
-</div>
-<div class="experience-item">
-<div class="experience-info">
-<div class="experience-title">Independent research &amp; advisory</div>
-<div class="experience-desc">Contributed to Safe's token utility framework; value-accrual outlook for a rollup framework.</div>
-</div>
-<div class="experience-date">Mar '23 — Jan '24</div>
+<div class="experience-date">Feb 2024 — Mar 2026</div>
 </div>
 <div class="experience-item">
 <div class="experience-info">
@@ -456,10 +589,13 @@ header p {
 <div class="experience-date">Aug '15 — Sep '18</div>
 </div>
 </div>
-</section>
+</div>
+</details>
 
-<section class="projects">
-<h2 class="label">Passion Projects</h2>
+<details class="section-panel" id="passion-projects">
+<summary>Passion Projects</summary>
+<div class="section-content projects">
+<h2 class="panel-heading">Passion Projects</h2>
 <div class="project-item">
 <div class="project-title">Market</div>
 <p class="project-desc"><a href="https://trueo.com/en/portfolio/0xf248929ae246b3dcaca657d3b9ea24cf9669cacd/proposals" target="_blank" rel="noopener noreferrer">Creating</a> prediction markets on TrueO and earning creator fees</p>
@@ -483,20 +619,48 @@ header p {
 <div class="project-title">I Went to Clean a Mountain</div>
 <p class="project-desc">An <a href="https://csvarun.substack.com/p/i-went-to-clean-a-mountain" target="_blank" rel="noopener noreferrer">essay on running a waste-management operation</a> in the Himalayas, and realizing what grassroots effort alone can't fix.</p>
 </div>
-</section>
+</div>
+</details>
 
-<section class="about">
-<h2 class="label">Off the Clock</h2>
-<p>I write and I code. Blogging is how I think out loud. Hacking on personal projects is how I keep my hands dirty and my ideas honest.</p>
-</section>
+<details class="section-panel" id="events-hosted-by-me">
+<summary>Events Hosted by Me</summary>
+<div class="section-content projects">
+<h2 class="panel-heading">Events Hosted by Me</h2>
+<div class="project-item">
+<div class="project-title">Prediction Market Community Hub @ Devcon</div>
+<p class="project-desc">Brought together prediction market founders, builders, traders and enthusiasts to exchange ideas and explore the future of the industry.</p>
+<div class="event-embed"><blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">One last ride at the goated prediction markets hub <br><br>- We will see the rise of localized prediction markets. like in regions like Africa, SEA, etc<br>- Prediction markets focused on niches could be a wedge. Like esports for instance <br>- Regulatory and licensing advantages could… <a href="https://t.co/7QA18DRkiR">pic.twitter.com/7QA18DRkiR</a></p>&mdash; Varun (@csvarun26396) <a href="https://x.com/csvarun26396/status/2118765564466536950?ref_src=twsrc%5Etfw">November 6, 2026</a></blockquote></div>
+</div>
+<div class="project-item">
+<div class="project-title">Crypto Garden of Ideas @ Edge City &amp; Aqua0</div>
+<p class="project-desc">Hosted and moderated intimate gatherings, bringing together people from different corners of crypto to exchange ideas and discuss where the industry is heading.</p>
+<div class="event-embed"><blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">Hosted and moderated an incredible meet up yesterday at <a href="https://x.com/JoinEdgeCity?ref_src=twsrc%5Etfw">@JoinEdgeCity</a> <br><br>This was by far the most diverse and high-signal crypto crowd ever. <br><br>We had everyone from memecoin holders to DecGov Maxis discussing ideas and where the space was heading. <br><br>As much as we tried not to, some… <a href="https://t.co/a0DfLEmUId">pic.twitter.com/a0DfLEmUId</a></p>&mdash; Varun (@csvarun26396) <a href="https://x.com/csvarun26396/status/2112831347698135539?ref_src=twsrc%5Etfw">October 21, 2026</a></blockquote></div>
+</div>
+<div class="project-item">
+<div class="project-title">Industry Conferences @ Gelato Cloud</div>
+<p class="project-desc">Represented Gelato at major industry conferences, managed exhibition booths and hosted private dinners to nurture relationships with customers and prospects.</p>
+<div class="event-embed"><blockquote class="twitter-tweet" data-dnt="true"><p lang="en" dir="ltr">ETHDenver 2025 is a wrap!<br><br>Here are some key takeaways from the Gelato team:<br>→ The Gelato x <a href="https://x.com/dynamic_xyz?ref_src=twsrc%5Etfw">@dynamic_xyz</a> VIP Dinner was 🤌<br>→ Merch game on point: <a href="https://x.com/inkonchain?ref_src=twsrc%5Etfw">@inkonchain</a> Fidget spinners, Lip balms<br>→ Web3 has the strongest community<br>→ We are ripe for adoption<br><br>Full debrief ↓ <a href="https://t.co/Uve87jLNsF">pic.twitter.com/Uve87jLNsF</a></p>&mdash; Gelato (@gelatonetwork) <a href="https://x.com/gelatonetwork/status/1896616191885734078?ref_src=twsrc%5Etfw">March 3, 2025</a></blockquote></div>
+</div>
+</div>
+</details>
 
-<section class="about">
-<h2 class="label">Lifestyle</h2>
-<p>Martial arts, meditation, and the long project of eating better.</p>
-</section>
+<details class="section-panel" id="off-the-clock">
+<summary>Off the Clock</summary>
+<div class="section-content about">
+<h2 class="panel-heading">Off the Clock</h2>
+<p>Blogging is how I think out loud.</p>
+<p>Hacking on personal projects is my way of understanding tech from its roots</p>
+<p>Bronze medal for boxing at the Karnataka State Olympics</p>
+<p>Meditate every day</p>
+<p>Perpetually trying to eat better</p>
+</div>
+</details>
 
-<section class="education" id="education">
-<h2 class="label">Education</h2>
+
+<details class="section-panel" id="education">
+<summary>Education</summary>
+<div class="section-content education">
+<h2 class="panel-heading">Education</h2>
 <div class="edu-item">
 <div class="edu-name">Visvesvaraya Technological University</div>
 <div class="edu-detail">Mechanical Engineer's Degree · 2014 — 2018</div>
@@ -507,10 +671,13 @@ header p {
 <p>Harvard CS50x &amp; CS50w · Blockchain Specialization, University at Buffalo · Token Engineering Fundamentals, TE Academy · LearnWeb3 Ethereum Developer Degree</p>
 </div>
 </div>
-</section>
+</div>
+</details>
 
-<section class="books" id="books">
-<h2 class="label label-gap6">Books</h2>
+<details class="section-panel" id="books">
+<summary>Books</summary>
+<div class="section-content books">
+<h2 class="panel-heading">Books</h2>
 <p class="books-intro">Books I return to.</p>
 
 <div class="books-featured">
@@ -577,7 +744,11 @@ header p {
 <div class="book-line"><span class="book-num">20</span><span class="book-head"><span class="book-title">Read Write Own</span> <span class="book-author">— Chris Dixon</span></span></div>
 <div class="book-line"><span class="book-num">21</span><span class="book-head"><span class="book-title">Material World</span> <span class="book-author">— Ed Conway</span></span></div>
 </div>
-</section>
+</div>
+</details>
+<a class="section-link" href="/CV/">CV</a>
+
+</div>
 
 <section class="contact-section" id="contact">
 <h2 class="label label-gap6">Contact</h2>
@@ -595,6 +766,67 @@ header p {
 
 <script>
   (function () {
+    var wide = window.matchMedia('(min-width: 980px)');
+    var index = document.querySelector('.section-list');
+    var panels = Array.from(index.querySelectorAll('.section-panel'));
+    var lastOpen = null;
+    function syncMode() {
+      if (wide.matches) {
+        var selected = lastOpen && lastOpen.open ? lastOpen : panels.find(function (panel) { return panel.open; });
+        panels.forEach(function (panel) {
+          if (panel !== selected) panel.open = false;
+        });
+        panels.forEach(function (panel) { panel.setAttribute('name', 'portfolio-sections'); });
+      } else {
+        panels.forEach(function (panel) { panel.removeAttribute('name'); });
+      }
+    }
+    function showContentTop() {
+      if (wide.matches && index.getBoundingClientRect().top < 24) {
+        index.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
+    }
+    index.style.scrollMarginTop = '32px';
+    panels.forEach(function (panel) {
+      panel.addEventListener('toggle', function () {
+        if (!panel.open) return;
+        lastOpen = panel;
+        if (wide.matches) {
+          panels.forEach(function (other) { if (other !== panel) other.open = false; });
+          showContentTop();
+        }
+      });
+    });
+    function openPanel(hash) {
+      if (!hash || hash === '#') return null;
+      var id;
+      try { id = decodeURIComponent(hash.slice(1)); } catch (_) { return null; }
+      var panel = document.getElementById(id);
+      if (!panel || !panel.classList.contains('section-panel')) return null;
+      if (wide.matches) panels.forEach(function (other) { if (other !== panel) other.open = false; });
+      panel.open = true;
+      lastOpen = panel;
+      return panel;
+    }
+    document.querySelectorAll('.nav a[href^="#"]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        var panel = openPanel(link.hash);
+        if (panel && wide.matches) {
+          event.preventDefault();
+          if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+          index.scrollIntoView({ block: 'start' });
+        }
+      });
+    });
+    wide.addEventListener('change', syncMode);
+    window.addEventListener('hashchange', function () {
+      if (openPanel(location.hash) && wide.matches) index.scrollIntoView({ block: 'start' });
+    });
+    syncMode();
+    if (openPanel(location.hash) && wide.matches) requestAnimationFrame(function () { index.scrollIntoView({ block: 'start' }); });
+  })();
+  (function () {
     var btn = document.querySelector('.books-toggle');
     var more = document.getElementById('books-more');
     if (!btn || !more) return;
@@ -603,6 +835,32 @@ header p {
       btn.textContent = open ? 'Show less' : 'Show more';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+  })();
+  (function () {
+    var events = document.getElementById('events-hosted-by-me');
+    if (!events) return;
+    var requested = false;
+    function renderPosts() {
+      if (window.twttr && window.twttr.widgets) {
+        window.twttr.widgets.load(events);
+      } else if (window.twttr && window.twttr.ready) {
+        window.twttr.ready(function (api) { api.widgets.load(events); });
+      }
+    }
+    function loadPosts() {
+      if (!events.open) return;
+      if (window.twttr && window.twttr.widgets) { renderPosts(); return; }
+      if (requested) return;
+      requested = true;
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://platform.twitter.com/widgets.js';
+      script.onload = renderPosts;
+      script.onerror = function () { requested = false; script.remove(); };
+      document.head.appendChild(script);
+    }
+    events.addEventListener('toggle', loadPosts);
+    loadPosts();
   })();
 </script>
 </body>
